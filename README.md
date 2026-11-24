@@ -1,6 +1,6 @@
-# Basic Deep Learning MNIST
+# Basic Deep Learning Fashion-MNIST
 
-From-scratch NumPy **CNN** for MNIST digit classification, plus Black, Ruff, and MyPy for code quality.
+From-scratch NumPy **CNN** for Fashion-MNIST clothing classification, plus Black, Ruff, and MyPy for code quality.
 
 ## Architecture
 
@@ -16,11 +16,11 @@ Channels-first input shape: `(N, 1, 28, 28)`.
 | 6 | Dense + ReLU + Dropout | 3136 → 256, dropout 0.2 |
 | 7 | Dense + Softmax | 256 → 10 class probabilities |
 
-Loss is cross-entropy. Optimizer is SGD with momentum and L2 weight decay on weights only. During training the best test accuracy is checkpointed to a temporary `models/mnist_cnn_best.npz`; at the end that checkpoint is restored into `models/mnist_cnn.npz` and the temporary file is deleted, so the only saved artifact is the best epoch (not necessarily the last).
+Loss is cross-entropy. Optimizer is SGD with momentum and L2 weight decay on weights only. During training the best test accuracy is checkpointed to a temporary `models/fashion_mnist_cnn_best.npz`; at the end that checkpoint is restored into `models/fashion_mnist_cnn.npz` and the temporary file is deleted, so the only saved artifact is the best epoch (not necessarily the last).
 
 ## Results
 
-Training loss is mean batch cross-entropy over the epoch. Numbers below are from the last completed run logged in `log/mnist-training.log` (32/64 convs, dense 128, rich aug: **99.34%** best). Next experiment: same 32/64 convs, denser head **256**, mild shift/rotate, **16** epochs — update this table after that run finishes.
+Training loss is mean batch cross-entropy over the epoch. Numbers below are from the last completed run logged in `log/fashion_mnist-training.log` (32/64 convs, dense 128, rich aug: **99.34%** best). Next experiment: same 32/64 convs, denser head **256**, mild shift/rotate, **16** epochs — update this table after that run finishes.
 
 | Metric | Value |
 |---|---|
@@ -29,7 +29,7 @@ Training loss is mean batch cross-entropy over the epoch. Numbers below are from
 | Epochs (default) | 16 |
 | Wall time (CPU, prior 24-epoch richer-aug run) | ~5.3 hours (18971.34s) |
 
-**How to read these numbers:** report the **saved** test accuracy in `models/mnist_cnn.npz` (best epoch after the upgraded trainer).
+**How to read these numbers:** report the **saved** test accuracy in `models/fashion_mnist_cnn.npz` (best epoch after the upgraded trainer).
 
 ## Tooling
 
@@ -63,7 +63,7 @@ A `Makefile` is included to provide a simple and familiar interface for common c
 
 Install dependencies first (`invoke install` or `make install`). Run every command from the project root. The package lives under `src/`, so Python needs `PYTHONPATH=src` (the Invoke and Make targets set this for you).
 
-All of the commands below run `python -m mnistnn`, which calls `train_mnist()` with these defaults:
+All of the commands below run `python -m fashion_mnistnn`, which calls `train_fashion_mnist()` with these defaults:
 
 - 16 epochs
 - batch size 64
@@ -71,14 +71,14 @@ All of the commands below run `python -m mnistnn`, which calls `train_mnist()` w
 - SGD momentum 0.9
 - L2 weight decay `1e-4` (weights only)
 - dropout `0.2` on the dense hidden layer (`3136 → 256`)
-- digit-safe train augmentation (each ~50% chance): ±2 px shift, ±8° rotation (elastic/scale helpers exist but are disabled by default)
-- best-epoch checkpointing via temporary `models/mnist_cnn_best.npz`, then copy into `models/mnist_cnn.npz` and delete the temp file
+- mild train augmentation (each ~50% chance): ±2 px shift, ±8° rotation (elastic/scale helpers exist but are disabled by default)
+- best-epoch checkpointing via temporary `models/fashion_mnist_cnn_best.npz`, then copy into `models/fashion_mnist_cnn.npz` and delete the temp file
 - pixel values scaled to `[-0.5, 0.5]`, input shape `(N, 1, 28, 28)`
 - sample plots enabled (`visualize=True`)
 
-Training progress is written to `log/mnist-training.log`.
+Training progress is written to `log/fashion_mnist-training.log`.
 
-After a successful training run, the best-epoch weights are saved to `models/mnist_cnn.npz` (Conv and Dense layers only) and can be committed with the repo. On the next `make train` / `invoke train`, if that file exists the network loads it, reports test accuracy, and skips training. Delete `models/mnist_cnn.npz`, or call `train_mnist(force_retrain=True)`, to force a full retrain.
+After a successful training run, the best-epoch weights are saved to `models/fashion_mnist_cnn.npz` (Conv and Dense layers only) and can be committed with the repo. On the next `make train` / `invoke train`, if that file exists the network loads it, reports test accuracy, and skips training. Delete `models/fashion_mnist_cnn.npz`, or call `train_fashion_mnist(force_retrain=True)`, to force a full retrain.
 
 ### Invoke
 
@@ -90,7 +90,7 @@ invoke train
 
 ### Make
 
-Use this in bash, Git Bash, or WSL. The Makefile uses Unix `PYTHONPATH=src python -m mnistnn`, so it is not for stock Windows cmd or PowerShell unless `make` is installed.
+Use this in bash, Git Bash, or WSL. The Makefile uses Unix `PYTHONPATH=src python -m fashion_mnistnn`, so it is not for stock Windows cmd or PowerShell unless `make` is installed.
 
 ```bash
 make train
@@ -104,33 +104,33 @@ bash, Git Bash, or WSL:
 
 ```bash
 export PYTHONPATH=src
-python -m mnistnn
+python -m fashion_mnistnn
 ```
 
 PowerShell:
 
 ```powershell
 $env:PYTHONPATH = "src"
-python -m mnistnn
+python -m fashion_mnistnn
 ```
 
 cmd:
 
 ```bat
 set PYTHONPATH=src
-python -m mnistnn
+python -m fashion_mnistnn
 ```
 
 To train without plot windows, set `PYTHONPATH` as above, then:
 
 ```text
-python -c "from mnistnn.train_mnist import train_mnist; train_mnist(visualize=False)"
+python -c "from fashion_mnistnn.train_fashion_mnist import train_fashion_mnist; train_fashion_mnist(visualize=False)"
 ```
 
-To force a full retrain even when `models/mnist_cnn.npz` already exists:
+To force a full retrain even when `models/fashion_mnist_cnn.npz` already exists:
 
 ```text
-python -c "from mnistnn.train_mnist import train_mnist; train_mnist(visualize=False, force_retrain=True)"
+python -c "from fashion_mnistnn.train_fashion_mnist import train_fashion_mnist; train_fashion_mnist(visualize=False, force_retrain=True)"
 ```
 
 ## Available Commands
@@ -139,7 +139,7 @@ You can use either `make` or `invoke` to run the following commands:
 
 | Command | Makefile | Invoke | Description |
 |---|---|---|---|
-| **Train Network** | `make train` | `invoke train` | Trains the MNIST network (`python -m mnistnn`). |
+| **Train Network** | `make train` | `invoke train` | Trains the Fashion-MNIST network (`python -m fashion_mnistnn`). |
 | **Format Code** | `make format` | `invoke format` | Formats the code using Black. |
 | **Check Formatting** | `make format-check` | `invoke format-check` | Checks if the code is formatted correctly without making changes. |
 | **Lint Code** | `make lint` | `invoke lint` | Lints the code with Ruff to find potential issues. |
