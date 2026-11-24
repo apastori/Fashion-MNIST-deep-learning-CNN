@@ -1,10 +1,10 @@
-"""Tests for MNIST image augmentation helpers."""
+"""Tests for Fashion-MNIST image augmentation helpers."""
 
 from __future__ import annotations
 
 import numpy as np
 
-from mnistnn.utils.images import (
+from fashion_mnistnn.utils.images import (
     _elastic_distort_image,
     _scale_image,
     random_shift_and_rotate,
