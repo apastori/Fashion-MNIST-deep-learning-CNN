@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-LEARNING_RATE_DECAY: float = 0.95
+LEARNING_RATE_DECAY: float = 0.97
 LEARNING_RATE_FLOOR: float = 1e-4
 MODELS_DIR: Path = Path(__file__).resolve().parents[2] / 'models'
 DEFAULT_WEIGHTS_PATH: Path = MODELS_DIR / 'fashion_mnist_cnn.npz'
@@ -80,7 +80,7 @@ def _evaluate_test_accuracy(
 
 
 def train_fashion_mnist(
-    epochs: int = 16,
+    epochs: int = 32,
     batch_size: int = 64,
     learning_rate: float = 0.01,
     momentum: float = 0.9,

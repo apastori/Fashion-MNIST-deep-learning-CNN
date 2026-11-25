@@ -20,14 +20,13 @@ Loss is cross-entropy. Optimizer is SGD with momentum and L2 weight decay on wei
 
 ## Results
 
-Training loss is mean batch cross-entropy over the epoch. Numbers below are from the last completed run logged in `log/fashion_mnist-training.log` (32/64 convs, dense 128, rich aug: **99.34%** best). Next experiment: same 32/64 convs, denser head **256**, mild shift/rotate, **16** epochs — update this table after that run finishes.
+Training loss is mean batch cross-entropy over the epoch. Numbers below are from the last completed Fashion-MNIST run in `log/fashion_mnist-training.log` (32/64 convs, dense **512**, mild shift/rotate, **16** epochs: **92.53%** best). Next experiment: same architecture, **32** epochs, LR decay **0.97**, richer aug (flip + elastic + scale) — update this table after that run finishes.
 
 | Metric | Value |
 |---|---|
-| Test accuracy (saved model, prior richer-aug run) | **99.34%** |
-| Test accuracy (best epoch, original 12-epoch mild-aug run) | **99.37%** (epoch 11) |
-| Epochs (default) | 16 |
-| Wall time (CPU, prior 24-epoch richer-aug run) | ~5.3 hours (18971.34s) |
+| Test accuracy (saved model, dense-512 mild-aug 16-epoch run) | **92.53%** (epoch 16) |
+| Epochs (default) | 32 |
+| Wall time (CPU, prior 16-epoch mild-aug run) | ~4.0 hours (14278.66s) |
 
 **How to read these numbers:** report the **saved** test accuracy in `models/fashion_mnist_cnn.npz` (best epoch after the upgraded trainer).
 
@@ -65,13 +64,13 @@ Install dependencies first (`invoke install` or `make install`). Run every comma
 
 All of the commands below run `python -m fashion_mnistnn`, which calls `train_fashion_mnist()` with these defaults:
 
-- 16 epochs
+- 32 epochs
 - batch size 64
-- learning rate 0.01 (decayed by 0.95 after each epoch, floor `1e-4`)
+- learning rate 0.01 (decayed by 0.97 after each epoch, floor `1e-4`)
 - SGD momentum 0.9
 - L2 weight decay `1e-4` (weights only)
 - dropout `0.2` on the dense hidden layer (`3136 → 512`)
-- mild train augmentation (each ~50% chance): ±2 px shift, ±8° rotation (elastic/scale helpers exist but are disabled by default)
+- richer train augmentation (each ~50% chance): ±2 px shift, ±8° rotation, horizontal flip, elastic (`alpha=18`, `sigma=3`), scale in `[0.9, 1.1]`
 - best-epoch checkpointing via temporary `models/fashion_mnist_cnn_best.npz`, then copy into `models/fashion_mnist_cnn.npz` and delete the temp file
 - pixel values scaled to `[-0.5, 0.5]`, input shape `(N, 1, 28, 28)`
 - sample plots enabled (`visualize=True`)

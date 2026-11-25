@@ -6,6 +6,7 @@ import numpy as np
 
 from fashion_mnistnn.utils.images import (
     _elastic_distort_image,
+    _flip_horizontal,
     _scale_image,
     random_shift_and_rotate,
 )
@@ -34,6 +35,16 @@ def test_random_shift_and_rotate_is_deterministic_with_seed() -> None:
         images, np.random.default_rng(seed=123)
     )
     np.testing.assert_array_equal(first, second)
+
+
+def test_flip_horizontal_swaps_left_right_columns() -> None:
+    """Horizontal flip preserves shape and mirrors columns."""
+    image: np.ndarray = np.arange(28 * 28, dtype=np.float64).reshape(28, 28)
+    flipped: np.ndarray = _flip_horizontal(image)
+    assert flipped.shape == (28, 28)
+    np.testing.assert_array_equal(flipped, np.fliplr(image))
+    np.testing.assert_array_equal(flipped[:, 0], image[:, -1])
+    np.testing.assert_array_equal(flipped[:, -1], image[:, 0])
 
 
 def test_elastic_distort_preserves_shape() -> None:

@@ -1,4 +1,4 @@
-"""Provide mild image augmentation helpers for (N, 1, 28, 28) Fashion-MNIST batches."""
+"""Provide richer image augmentation helpers for (N, 1, 28, 28) Fashion-MNIST batches."""
 
 from __future__ import annotations
 
@@ -9,12 +9,12 @@ MAX_SHIFT_PIXELS: int = 2
 MAX_ROTATION_DEGREES: float = 8.0
 AUGMENT_FILL_VALUE: float = -0.5
 AUGMENT_PROBABILITY: float = 0.5
-# Defaults disable elastic/scale (mild shift+rotate only). Set alpha > 0 or a
-# non-unit scale range to re-enable those transforms.
-ELASTIC_ALPHA: float = 0.0
+# Defaults enable mild elastic distortion and scale jitter alongside
+# shift/rotate/horizontal flip.
+ELASTIC_ALPHA: float = 18.0
 ELASTIC_SIGMA: float = 3.0
-SCALE_RANGE_MIN: float = 1.0
-SCALE_RANGE_MAX: float = 1.0
+SCALE_RANGE_MIN: float = 0.9
+SCALE_RANGE_MAX: float = 1.1
 
 
 def _shift_image(
@@ -39,6 +39,11 @@ def _shift_image(
         src_y_start:src_y_end, src_x_start:src_x_end
     ]
     return shifted
+
+
+def _flip_horizontal(image: np.ndarray) -> np.ndarray:
+    """Mirror one 28x28 image left-to-right."""
+    return np.fliplr(image)
 
 
 def _rotate_image(
@@ -215,13 +220,14 @@ def random_shift_and_rotate(
     scale_min: float = SCALE_RANGE_MIN,
     scale_max: float = SCALE_RANGE_MAX,
 ) -> np.ndarray:
-    """Apply random mild augmentations to each Fashion-MNIST image batch.
+    """Apply random richer augmentations to each Fashion-MNIST image batch.
 
-    Independently (each with probability ``AUGMENT_PROBABILITY``): ±shift and
-    ±rotation. Elastic distortion runs only when ``elastic_alpha > 0``; scale
-    runs when the scale range is not identically ``1.0``. Defaults use mild
-    shift/rotate only. Intended for training batches only. Images must already
-    be normalized to approximately ``[-0.5, 0.5]`` and shaped ``(N, 1, 28, 28)``.
+    Independently (each with probability ``AUGMENT_PROBABILITY``): ±shift,
+    ±rotation, and horizontal flip. Elastic distortion runs only when
+    ``elastic_alpha > 0``; scale runs when the scale range is not identically
+    ``1.0``. Defaults enable mild shift/rotate/flip plus elastic and scale.
+    Intended for training batches only. Images must already be normalized to
+    approximately ``[-0.5, 0.5]`` and shaped ``(N, 1, 28, 28)``.
     """
     if images.ndim != 4 or images.shape[1:] != (1, 28, 28):
         raise ValueError(
@@ -257,6 +263,8 @@ def random_shift_and_rotate(
             )
             if abs(angle) > 1e-8:
                 augmented = _rotate_image(augmented, angle, fill_value)
+        if rng.random() < AUGMENT_PROBABILITY:
+            augmented = _flip_horizontal(augmented)
         if elastic_alpha > 0.0 and rng.random() < AUGMENT_PROBABILITY:
             augmented = _elastic_distort_image(
                 augmented, rng, elastic_alpha, elastic_sigma, fill_value
