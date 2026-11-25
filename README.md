@@ -13,8 +13,8 @@ Channels-first input shape: `(N, 1, 28, 28)`.
 | 3 | Conv2D + ReLU | 32 → 64 filters, kernel 3×3, padding 1 (keeps 14×14) |
 | 4 | MaxPool2D | 2×2, stride 2 → 7×7 |
 | 5 | Flatten | 64 × 7 × 7 = 3136 features |
-| 6 | Dense + ReLU + Dropout | 3136 → 256, dropout 0.2 |
-| 7 | Dense + Softmax | 256 → 10 class probabilities |
+| 6 | Dense + ReLU + Dropout | 3136 → 512, dropout 0.2 |
+| 7 | Dense + Softmax | 512 → 10 class probabilities |
 
 Loss is cross-entropy. Optimizer is SGD with momentum and L2 weight decay on weights only. During training the best test accuracy is checkpointed to a temporary `models/fashion_mnist_cnn_best.npz`; at the end that checkpoint is restored into `models/fashion_mnist_cnn.npz` and the temporary file is deleted, so the only saved artifact is the best epoch (not necessarily the last).
 
@@ -70,7 +70,7 @@ All of the commands below run `python -m fashion_mnistnn`, which calls `train_fa
 - learning rate 0.01 (decayed by 0.95 after each epoch, floor `1e-4`)
 - SGD momentum 0.9
 - L2 weight decay `1e-4` (weights only)
-- dropout `0.2` on the dense hidden layer (`3136 → 256`)
+- dropout `0.2` on the dense hidden layer (`3136 → 512`)
 - mild train augmentation (each ~50% chance): ±2 px shift, ±8° rotation (elastic/scale helpers exist but are disabled by default)
 - best-epoch checkpointing via temporary `models/fashion_mnist_cnn_best.npz`, then copy into `models/fashion_mnist_cnn.npz` and delete the temp file
 - pixel values scaled to `[-0.5, 0.5]`, input shape `(N, 1, 28, 28)`
