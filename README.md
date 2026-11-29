@@ -20,13 +20,16 @@ Loss is cross-entropy. Optimizer is SGD with momentum and L2 weight decay on wei
 
 ## Results
 
-Training loss is mean batch cross-entropy over the epoch. Prior completed runs in `log/fashion_mnist-training.log`: **92.53%** (32/64 + dense 512, mild aug, 16 epochs) and **91.92%** (same arch, rich aug, 32 epochs). Next experiment: **32/128** convs, dense **1024**, **no augmentation**, **32** epochs — update this table after that run finishes.
+Training loss is mean batch cross-entropy over the epoch. Prior completed runs in `log/fashion_mnist-training.log`: **92.53%** (32/64 + dense 512, mild aug, 16 epochs) and **91.92%** (same arch, rich aug, 32 epochs). Latest completed run uses **32/128** convs, dense **1024**, **no augmentation**, **32** epochs and reaches **93.06%** best.
 
 | Metric | Value |
 |---|---|
 | Test accuracy (saved model, dense-512 mild-aug 16-epoch run) | **92.53%** (epoch 16) |
 | Test accuracy (saved model, dense-512 rich-aug 32-epoch run) | **91.92%** (epoch 28) |
+| Test accuracy (saved model, conv-128+dense-1024 no-aug 32-epoch run) | **93.06%** (epoch 26) |
+| Final-epoch accuracy (same run) | **92.88%** (epoch 32) |
 | Epochs (default) | 32 |
+| Wall time (CPU, no-aug conv-128+dense-1024 32-epoch run) | ~15.46 hours (55641.04s) |
 
 **How to read these numbers:** report the **saved** test accuracy in `models/fashion_mnist_cnn.npz` (best epoch after the upgraded trainer).
 
