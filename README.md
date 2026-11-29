@@ -10,23 +10,23 @@ Channels-first input shape: `(N, 1, 28, 28)`.
 |---|---|---|
 | 1 | Conv2D + ReLU | 1 → 32 filters, kernel 3×3, padding 1 (keeps 28×28) |
 | 2 | MaxPool2D | 2×2, stride 2 → 14×14 |
-| 3 | Conv2D + ReLU | 32 → 64 filters, kernel 3×3, padding 1 (keeps 14×14) |
+| 3 | Conv2D + ReLU | 32 → 128 filters, kernel 3×3, padding 1 (keeps 14×14) |
 | 4 | MaxPool2D | 2×2, stride 2 → 7×7 |
-| 5 | Flatten | 64 × 7 × 7 = 3136 features |
-| 6 | Dense + ReLU + Dropout | 3136 → 512, dropout 0.2 |
-| 7 | Dense + Softmax | 512 → 10 class probabilities |
+| 5 | Flatten | 128 × 7 × 7 = 6272 features |
+| 6 | Dense + ReLU + Dropout | 6272 → 1024, dropout 0.2 |
+| 7 | Dense + Softmax | 1024 → 10 class probabilities |
 
 Loss is cross-entropy. Optimizer is SGD with momentum and L2 weight decay on weights only. During training the best test accuracy is checkpointed to a temporary `models/fashion_mnist_cnn_best.npz`; at the end that checkpoint is restored into `models/fashion_mnist_cnn.npz` and the temporary file is deleted, so the only saved artifact is the best epoch (not necessarily the last).
 
 ## Results
 
-Training loss is mean batch cross-entropy over the epoch. Numbers below are from the last completed Fashion-MNIST run in `log/fashion_mnist-training.log` (32/64 convs, dense **512**, mild shift/rotate, **16** epochs: **92.53%** best). Next experiment: same architecture, **32** epochs, LR decay **0.97**, richer aug (flip + elastic + scale) — update this table after that run finishes.
+Training loss is mean batch cross-entropy over the epoch. Prior completed runs in `log/fashion_mnist-training.log`: **92.53%** (32/64 + dense 512, mild aug, 16 epochs) and **91.92%** (same arch, rich aug, 32 epochs). Next experiment: **32/128** convs, dense **1024**, **no augmentation**, **32** epochs — update this table after that run finishes.
 
 | Metric | Value |
 |---|---|
 | Test accuracy (saved model, dense-512 mild-aug 16-epoch run) | **92.53%** (epoch 16) |
+| Test accuracy (saved model, dense-512 rich-aug 32-epoch run) | **91.92%** (epoch 28) |
 | Epochs (default) | 32 |
-| Wall time (CPU, prior 16-epoch mild-aug run) | ~4.0 hours (14278.66s) |
 
 **How to read these numbers:** report the **saved** test accuracy in `models/fashion_mnist_cnn.npz` (best epoch after the upgraded trainer).
 
@@ -69,8 +69,8 @@ All of the commands below run `python -m fashion_mnistnn`, which calls `train_fa
 - learning rate 0.01 (decayed by 0.97 after each epoch, floor `1e-4`)
 - SGD momentum 0.9
 - L2 weight decay `1e-4` (weights only)
-- dropout `0.2` on the dense hidden layer (`3136 → 512`)
-- richer train augmentation (each ~50% chance): ±2 px shift, ±8° rotation, horizontal flip, elastic (`alpha=18`, `sigma=3`), scale in `[0.9, 1.1]`
+- dropout `0.2` on the dense hidden layer (`6272 → 1024`)
+- no train-time augmentation (normalized batches only; shift/rotate/flip helpers remain in `utils/images.py` but are unused)
 - best-epoch checkpointing via temporary `models/fashion_mnist_cnn_best.npz`, then copy into `models/fashion_mnist_cnn.npz` and delete the temp file
 - pixel values scaled to `[-0.5, 0.5]`, input shape `(N, 1, 28, 28)`
 - sample plots enabled (`visualize=True`)

@@ -18,7 +18,6 @@ from fashion_mnistnn.fashion_mnist_data_loader import (
     FashionMNISTImagesInfo,
     FashionMNISTLabelsInfo,
 )
-from fashion_mnistnn.utils.images import random_shift_and_rotate
 from fashion_mnistnn.visualize_fashion_mnist import visualize_fashion_mnist
 
 if TYPE_CHECKING:
@@ -238,9 +237,8 @@ def train_fashion_mnist(
             batch_indices: npt.NDArray[np.int64] = shuffled_indices[
                 start : start + batch_size
             ]
-            batch_images: np.ndarray = random_shift_and_rotate(
-                _normalize_images(train_images[batch_indices]),
-                rng,
+            batch_images: np.ndarray = _normalize_images(
+                train_images[batch_indices]
             )
             # Get the correct labels for the current batch
             correct_labels: np.ndarray = train_labels[batch_indices]

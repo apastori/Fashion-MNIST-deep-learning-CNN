@@ -14,8 +14,8 @@ from fashion_mnistnn.layer_parent import LayerParent
 from fashion_mnistnn.loss import Loss
 from fashion_mnistnn.max_pool_layer import MaxPoolLayer
 
-# After two 2x2 pools: 28 -> 14 -> 7; with 64 channels: 64 * 7 * 7
-_FLAT_FEATURES: int = 64 * 7 * 7
+# After two 2x2 pools: 28 -> 14 -> 7; with 128 channels: 128 * 7 * 7
+_FLAT_FEATURES: int = 128 * 7 * 7
 
 
 class FashionMNISTNeuralNetwork:
@@ -24,11 +24,11 @@ class FashionMNISTNeuralNetwork:
     Architecture (channels-first input ``(N, 1, 28, 28)``):
     - ConvLayer: 1 -> 32 channels, ReLU (no built-in pool)
     - MaxPoolLayer: 2x2
-    - ConvLayer: 32 -> 64 channels, ReLU (no built-in pool)
+    - ConvLayer: 32 -> 128 channels, ReLU (no built-in pool)
     - MaxPoolLayer: 2x2
     - FlattenLayer
-    - DenseLayer: 3136 -> 512 with ReLU and dropout 0.2
-    - DenseLayer: 512 -> 10 with Softmax
+    - DenseLayer: 6272 -> 1024 with ReLU and dropout 0.2
+    - DenseLayer: 1024 -> 10 with Softmax
     """
 
     def __init__(self) -> None:
@@ -45,7 +45,7 @@ class FashionMNISTNeuralNetwork:
             MaxPoolLayer(kernel_size=2),
             ConvLayer(
                 in_channels=32,
-                out_channels=64,
+                out_channels=128,
                 kernel_size=3,
                 padding=1,
                 activation=ReLU(),
@@ -54,15 +54,15 @@ class FashionMNISTNeuralNetwork:
             MaxPoolLayer(kernel_size=2),
             FlattenLayer(),
             # with Flatten the number of features is the number of channels * the number of pixels
-            # in this case 64 * 7 * 7 = 3136
+            # in this case 128 * 7 * 7 = 6272
             DenseLayer(
                 input_size=_FLAT_FEATURES,
-                output_size=512,
+                output_size=1024,
                 activation=ReLU(),
                 dropout_rate=0.2,
             ),
             DenseLayer(
-                input_size=512, output_size=10, activation=SoftmaxStable()
+                input_size=1024, output_size=10, activation=SoftmaxStable()
             ),
         ]
         self.loss_fn: Loss = CrossEntropyLoss()
